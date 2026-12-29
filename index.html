@@ -1,0 +1,87 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>INVEXORAS</title><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0}body{background:#000;color:#eef3fa;font-family:system-ui,'Noto Sans Bengali',sans-serif;max-width:480px;margin:auto;padding:env(safe-area-inset-top) 16px 32px;text-align:center}
+img{width:100%}p{margin:10px 0;color:#9fb0c8}
+button,input{font:inherit;border-radius:12px;border:1px solid #1d3350;background:#0a1424;color:#fff;padding:12px}
+button{cursor:pointer}button:disabled{opacity:.45}.main{background:#0a6cff;border-color:#0a6cff;width:100%;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.grid button{padding:18px 4px;font-size:14px}.grid b{display:block;font-size:26px}small{display:block;color:#7d8da5}
+input{width:100%;text-align:center;margin-top:10px}[hidden]{display:none!important}
+#board{display:grid;grid-template:repeat(15,1fr)/repeat(15,1fr);aspect-ratio:1;width:100%;background:#0a1424;border:2px solid #1d3350}
+.c{background:#e9eef6;border:1px solid #8b9bb4;color:#445;font-size:10px;display:flex;align-items:center;justify-content:center}
+.r{background:#e63950}.y{background:#f5b700}
+.t{border-radius:50%;border:2px solid #fff;width:88%;aspect-ratio:1;place-self:center;padding:0;z-index:2;font-size:10px;color:#000;box-shadow:0 1px 4px #000}
+.t.go{outline:3px solid #2ea8ff}#die{font-size:48px;line-height:1;width:80px;margin-top:10px}
+.row{border-bottom:1px solid #1d3350;padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;overflow-wrap:anywhere}.row p{width:100%}#msgs{height:52vh;overflow:auto;display:flex;flex-direction:column;gap:6px}.bubble{background:#0a1424;padding:8px 12px;border-radius:12px;align-self:flex-start;max-width:80%;overflow-wrap:anywhere;text-align:left}.mine{background:#0a6cff;align-self:flex-end}#fulluid{font-size:12px;user-select:all;overflow-wrap:anywhere}
+</style></head><body>
+<section id="home"><img src="logo.jpg" alt="INVEXORAS CBR">
+<p>CONNECT • LEARN • PLAY • CREATE<br>একটি নিজস্ব ডিজিটাল কমিউনিটি</p>
+<div class="grid">
+<button disabled><b>📄</b>Documents<small>শীঘ্রই</small></button><button id="games"><b>🎮</b>Games<small>লুডু চালু</small></button><button data-go="inbox" disabled><b>💬</b>Inbox<small>বন্ধু ও মেসেজ</small></button>
+<button disabled><b>🎬</b>Videos<small>শীঘ্রই</small></button><button data-go="profile" disabled><b>👤</b>Profile<small>কয়েন</small></button><button disabled><b>🤖</b>AI Assistant<small>শীঘ্রই</small></button></div>
+<button class="main" data-go="feed" disabled>পোস্ট ফিড</button><button class="main" id="login">Google দিয়ে লগইন</button>
+<button class="main" id="install" hidden>অ্যাপ ইনস্টল করুন</button></section>
+<section id="lobby" hidden><h2>লুডু</h2>
+<button class="main" id="host">নতুন রুম বানান</button>
+<input id="code" inputmode="numeric" maxlength="6" placeholder="বন্ধুর ৬ সংখ্যার কোড"><button class="main" id="join">রুমে ঢুকুন</button>
+<button class="main" id="local">এক ফোনে দুজন খেলুন</button><p id="msg"></p><button class="main back">ফিরে যান</button></section>
+<section id="game" hidden><p id="status"></p><div id="board"></div><button id="die" aria-label="ছক্কা ফেলুন">🎲</button><button class="main back">খেলা ছাড়ুন</button></section>
+<section id="inbox" hidden><h2>বন্ধু ও মেসেজ</h2><input id="fid" placeholder="বন্ধুর ৮ অক্ষরের ID"><button class="main" id="add">অনুরোধ পাঠান</button><div id="friends"></div><button class="main home">ফিরে যান</button></section>
+<section id="chat" hidden><h2 id="peer"></h2><div id="msgs"></div><input id="text" maxlength="1000" placeholder="মেসেজ লিখুন"><button class="main" id="send">পাঠান</button><button class="main" data-go="inbox">ফিরে যান</button></section>
+<section id="feed" hidden><h2>পোস্ট</h2><input id="post" maxlength="1000" placeholder="কিছু লিখুন"><button class="main" id="publish">পোস্ট করুন</button><div id="posts"></div><button class="main home">ফিরে যান</button></section>
+<section id="profile" hidden><h2 id="who"></h2><p id="myid"></p><p id="fulluid"></p><p id="coins"></p><h3>কয়েন শপ</h3><div id="shop"></div><div id="owner" hidden><h3>Owner প্যানেল</h3><input id="to" placeholder="ব্যবহারকারীর ID"><input id="amount" type="number" placeholder="কয়েন (কমাতে -)"><button class="main" id="give">কয়েন দিন</button><input id="iname" placeholder="জিনিসের নাম"><input id="iprice" type="number" min="0" placeholder="দাম"><button class="main" id="additem">শপে যোগ করুন</button></div><button class="main" id="logout">লগআউট</button><button class="main home">ফিরে যান</button></section>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),show=s=>document.querySelectorAll('section').forEach(x=>x.hidden=x.id!==s);
+const PATH="6,1 6,2 6,3 6,4 6,5 5,6 4,6 3,6 2,6 1,6 0,6 0,7 0,8 1,8 2,8 3,8 4,8 5,8 6,9 6,10 6,11 6,12 6,13 6,14 7,14 8,14 8,13 8,12 8,11 8,10 8,9 9,8 10,8 11,8 12,8 13,8 14,8 14,7 14,6 13,6 12,6 11,6 10,6 9,6 8,5 8,4 8,3 8,2 8,1 8,0 7,0 6,0".split(' ').map(s=>s.split(',').map(Number));
+const HOME=[[1,2,3,4,5].map(c=>[7,c]),[13,12,11,10,9].map(c=>[7,c])],END=[[7,6],[7,8]],YARD=[[[2,2],[2,4],[4,2],[4,4]],[[10,10],[10,12],[12,10],[12,12]]];
+const SAFE=[0,8,13,21,26,34,39,47],NAME=['লাল','হলুদ'];
+let S,peer,conn,seat=null,mode='';
+const fresh=()=>({p:[[-1,-1,-1,-1],[-1,-1,-1,-1]],turn:0,die:0,win:null,note:''});
+const can=i=>{const v=S.p[S.turn][i];return S.die&&(v<0?S.die===6:v+S.die<=56)};
+const abs=(pl,v)=>(v+pl*26)%52;
+function act(a,who){
+ if(S.win!==null||who!==S.turn)return;
+ if(a.t==='roll'){if(S.die)return;const b=new Uint8Array(1);do crypto.getRandomValues(b);while(b[0]>=252);S.die=b[0]%6+1;S.note=NAME[who]+' পেল '+S.die;
+  if(![0,1,2,3].some(can)){S.note+=', চাল নেই';S.die=0;S.turn=1-who}}
+ else{const i=a.i;if(![0,1,2,3].includes(i)||!can(i))return;const d=S.die;let v=S.p[who][i];v=v<0?0:v+d;S.p[who][i]=v;let again=d===6||v===56;
+  if(v<=50&&!SAFE.includes(abs(who,v)))S.p[1-who].forEach((o,k)=>{if(o>=0&&o<=50&&abs(1-who,o)===abs(who,v)){S.p[1-who][k]=-1;again=true}});
+  S.die=0;S.note='';if(S.p[who].every(x=>x===56))S.win=who;else if(!again)S.turn=1-who}
+ sync()}
+function sync(){if(conn&&conn.open&&seat===0)conn.send(S);draw()}
+function send(a){if(mode==='local')act(a,S.turn);else if(seat===0)act(a,0);else if(conn&&conn.open)conn.send(a)}
+function put(el,[r,c]){el.style.gridArea=(r+1)+'/'+(c+1);$('board').append(el);return el}
+function cell(pos,cls,txt){const e=document.createElement('div');e.className='c '+cls;e.textContent=txt||'';put(e,pos)}
+function draw(){
+ $('board').innerHTML='';
+ PATH.forEach((p,i)=>cell(p,i===0?'r':i===26?'y':'',SAFE.includes(i)&&i%13?'★':''));
+ HOME.forEach((h,pl)=>{h.forEach(p=>cell(p,'ry'[pl]));cell(END[pl],'ry'[pl],'🏁');YARD[pl].forEach(p=>cell(p,'ry'[pl]))});
+ const mine=mode==='local'||seat===S.turn,seen={};
+ S.p.forEach((ts,pl)=>ts.forEach((v,i)=>{const pos=v<0?YARD[pl][i]:v<=50?PATH[abs(pl,v)]:v<56?HOME[pl][v-51]:END[pl];
+  const b=document.createElement('button');b.className='t '+'ry'[pl];const k=pos+'';seen[k]=(seen[k]||0)+1;b.textContent=i+1;
+  if(seen[k]>1)b.style.transform=`translate(${(seen[k]-1)*3}px,${-(seen[k]-1)*3}px)`;
+  if(pl===S.turn&&mine&&can(i)){b.classList.add('go');b.style.zIndex=9;b.onclick=()=>send({t:'move',i})}put(b,pos)}));
+ $('die').textContent=S.die?'⚀⚁⚂⚃⚄⚅'[S.die-1]:'🎲';$('die').disabled=!mine||!!S.die||S.win!==null;
+ $('status').textContent=S.win!==null?NAME[S.win]+' জিতেছে! 🏆':(mode==='local'?'':'আপনি '+NAME[seat]+'। ')+NAME[S.turn]+'-এর পালা। '+S.note}
+function start(){S=fresh();show('game');draw()}
+function stop(){if(peer)peer.destroy();peer=conn=null;seat=null;mode='';$('msg').textContent=''}
+const say=t=>$('msg').textContent=t;
+function lost(c){if(c!==conn)return;conn=null;stop();show('lobby');say('সংযোগ বিচ্ছিন্ন হয়েছে। নতুন রুম বানিয়ে আবার চেষ্টা করুন।')}
+function online(isHost){
+ stop();if(!window.Peer)return say('অনলাইনে খেলতে ইন্টারনেট লাগবে।');
+ const code=isHost?String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000):$('code').value.trim();
+ if(!/^\d{6}$/.test(code))return say('৬ সংখ্যার কোড লিখুন।');
+ mode='net';seat=isHost?0:1;say('সংযোগ হচ্ছে…');
+ peer=isHost?new Peer('invexoras-'+code):new Peer();
+ peer.on('error',()=>{stop();show('lobby');say('সংযোগ হলো না। কোড ও ইন্টারনেট দেখে আবার চেষ্টা করুন।')});
+ peer.on('open',()=>{if(isHost)say('রুম কোড: '+code+'। বন্ধুকে দিন এবং এখানে অপেক্ষা করুন।');
+  else{const c=conn=peer.connect('invexoras-'+code,{reliable:true});c.on('data',d=>{S=d;show('game');draw()});c.on('close',()=>lost(c))}});
+ if(isHost)peer.on('connection',c=>{if(conn){c.on('open',()=>c.close());return}conn=c;c.on('open',()=>{start();sync()});c.on('data',a=>act(a,1));c.on('close',()=>lost(c))})}
+$('games').onclick=()=>show('lobby');$('host').onclick=()=>online(true);$('join').onclick=()=>online(false);
+$('local').onclick=()=>{stop();mode='local';start()};$('die').onclick=()=>send({t:'roll'});
+document.querySelectorAll('.back').forEach(b=>b.onclick=()=>{const g=!$('game').hidden;stop();show(g?'lobby':'home')});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));document.querySelectorAll('.home').forEach(b=>b.onclick=()=>show('home'));
+let ev;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('install').hidden=false});
+$('install').onclick=()=>{ev.prompt();$('install').hidden=true};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script><script type="module" src="app.js"></script></body></html>
