@@ -6,4 +6,4 @@ export const firebaseConfig = {
   messagingSenderId: "926688998373",
   appId: "1:926688998373:web:37461c5d33fe0e1ab0750c"
 };
-export const OWNER_UID = "PASTE_OWNER_UID";
+export const OWNER_UID = "VLJRFzRAj8WGIeLY1alm2lN9mfv2";
