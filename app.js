@@ -23,8 +23,8 @@ au.onAuthStateChanged(auth,u=>run(async()=>{
  $('who').textContent=u.displayName;$('myid').textContent='আপনার ID: '+sid(u.uid);$('fulluid').textContent='UID: '+u.uid;
  $('owner').hidden=u.uid!==OWNER_UID;
  let wallet={coins:0,owned:[]},items=[];
- const shop=()=>{$('coins').textContent='🪙 '+wallet.coins+' কয়েন';
-  $('shop').replaceChildren(...items.map(d=>{const x=d.data(),has=wallet.owned.includes(d.id);
+ const shop=()=>{$('coins').textContent='🪙 '+wallet.coins+' কয়েন';premium(wallet,items,w);
+  $('shop').replaceChildren(...items.filter(d=>d.data().type!=='note').map(d=>{const x=d.data(),has=wallet.owned.includes(d.id);
    const r=row(el('span',x.name+' — '+x.price+' 🪙'),el('button',has?'কেনা আছে':'কিনুন',has?null:()=>updateDoc(w,{coins:wallet.coins-x.price,owned:arrayUnion(d.id),last:d.id})));
    if(u.uid===OWNER_UID)r.append(el('button','দাম বদলান',()=>{const p=Number(prompt('নতুন দাম',x.price));if(Number.isInteger(p)&&p>=0)return updateDoc(d.ref,{price:p})}));return r}))};
  watch(w,s=>{wallet=s.data()||wallet;shop()});watch(collection(db,'items'),s=>{items=s.docs;shop()});
@@ -55,6 +55,15 @@ au.onAuthStateChanged(auth,u=>{if(u)watch(query(collection(db,'posts'),orderBy('
 const share=(type,title,url,cat)=>addDoc(collection(db,'posts'),{type,text:title,url,cat,uid:U.uid,name:U.displayName,likes:[],at:serverTimestamp()});
 $('dadd').onclick=()=>run(async()=>{const t=$('dtitle').value.trim(),l=$('durl').value.trim();if(!t||!l.startsWith('https://'))return alert('নাম ও https:// লিংক দিন');await share('doc',t,l,take('dcat'));$('dtitle').value=$('durl').value=''});
 $('vadd').onclick=()=>run(async()=>{const t=$('vtitle').value.trim(),l=$('vurl').value.trim();if(!t||!l.startsWith('https://')||!ytId(l))return alert('নাম ও সঠিক YouTube লিংক দিন');await share('video',t,l,'');$('vtitle').value=$('vurl').value=''});
+function premium(wallet,list,w){const boss=U.uid===OWNER_UID;$('nowner').hidden=!boss;
+ $('plist').replaceChildren(...list.filter(d=>d.data().type==='note').map(d=>{const x=d.data(),has=wallet.owned.includes(d.id),r=row(el('p',x.name+' — '+x.price+' 🪙 (আপনার কয়েন: '+wallet.coins+')'));
+  if(has||boss)getDoc(doc(db,'premium',d.id)).then(s=>{const url=String(s.data()?.url);if(!url.startsWith('https://'))return;const a=el('a','খুলুন / ডাউনলোড');a.href=url;a.target='_blank';a.rel='noopener';r.append(a)}).catch(e=>console.error(e));
+  else r.append(el('button','কিনুন',async()=>{if(wallet.coins<x.price)return alert('যথেষ্ট কয়েন নেই');if(confirm(x.price+' কয়েন দিয়ে কিনবেন?'))await updateDoc(w,{coins:wallet.coins-x.price,owned:arrayUnion(d.id),last:d.id})}));
+  if(boss)r.append(el('button','দাম বদলান',()=>{const p=Number(prompt('নতুন দাম',x.price));if(Number.isInteger(p)&&p>=0)return updateDoc(d.ref,{price:p})}),el('button','মুছুন',async()=>{if(confirm('মুছে ফেলবেন?')){await deleteDoc(doc(db,'premium',d.id));await deleteDoc(d.ref)}}));
+  return r}))}
+$('nadd').onclick=()=>run(async()=>{const n=$('nname').value.trim(),price=Number($('nprice').value),url=$('nurl').value.trim();
+ if(!n||$('nprice').value===''||!Number.isInteger(price)||price<0||!url.startsWith('https://'))return alert('নাম, দাম ও https:// লিংক দিন');
+ const ref=doc(collection(db,'items'));await setDoc(doc(db,'premium',ref.id),{url});await setDoc(ref,{name:n,price,type:'note'});$('nname').value=$('nprice').value=$('nurl').value=''});
 function openChat(id,n){pair=id;chatStop?.();show('chat');$('peer').textContent=n;$('msgs').replaceChildren();
  chatStop=watch(query(collection(db,'links',id,'messages'),orderBy('at'),limitToLast(100)),s=>{
   $('msgs').replaceChildren(...s.docs.map(d=>el('div',d.data().text,null,d.data().from===U.uid?'bubble mine':'bubble')));$('msgs').scrollTop=1e9})}
